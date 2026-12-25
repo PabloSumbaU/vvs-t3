@@ -1,0 +1,39 @@
+# Plan de ZAP para el SRH local (http://localhost:9090). No cambiar el destino a sitios ajenos.
+env:
+  contexts:
+    - name: SRH
+      urls: ['http://localhost:9090']
+      includePaths: ['http://localhost:9090.*']
+  parameters:
+    failOnError: true
+    progressToStdout: true
+jobs:
+  - type: openapi
+    parameters:
+      apiFile: ../openapi.yaml
+      targetUrl: http://localhost:9090
+      context: SRH
+  - type: spider
+    parameters:
+      context: SRH
+      url: http://localhost:9090/
+      maxDuration: 1
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 1
+  - type: activeScan
+    parameters:
+      context: SRH
+      maxScanDurationInMins: 5
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: informes
+      reportFile: zap
+      reportTitle: ZAP - SRH
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: informes
+      reportFile: zap
+      reportTitle: ZAP - SRH

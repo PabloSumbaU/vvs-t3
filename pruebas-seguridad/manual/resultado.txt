@@ -1,0 +1,38 @@
+
+1. Acceso a una reserva ajena (Ana crea y paga; otra persona solo conoce el id)
+- Ana crea
+  POST /api/reservas -> 201 {"id":1,"habitacion":102,"cliente":"Ana Vera","llegada":"2027-03-10","salida":"2027-03-13","noches":3,"huespedes":2,"total":345.00,"estado":"CREADA","intentosFallidos":0,"tarjeta":"","reembolso":0.00}
+- Ana confirma
+  POST /api/reservas/1/confirmacion -> 200 {"id":1,"habitacion":102,"cliente":"Ana Vera","llegada":"2027-03-10","salida":"2027-03-13","noches":3,"huespedes":2,"total":345.00,"estado":"CONFIRMADA","intentosFallidos":0,"tarjeta":"","reembolso":0.00}
+- Ana paga
+  POST /api/reservas/1/pagos -> 200 {"id":1,"habitacion":102,"cliente":"Ana Vera","llegada":"2027-03-10","salida":"2027-03-13","noches":3,"huespedes":2,"total":345.00,"estado":"PAGADA","intentosFallidos":0,"tarjeta":"**** 1111","reembolso":0.00}
+- Un extrano la consulta
+  GET /api/reservas/1 -> 200 {"id":1,"habitacion":102,"cliente":"Ana Vera","llegada":"2027-03-10","salida":"2027-03-13","noches":3,"huespedes":2,"total":345.00,"estado":"PAGADA","intentosFallidos":0,"tarjeta":"**** 1111","reembolso":0.00}
+- Un extrano la cancela
+  POST /api/reservas/1/cancelacion -> 200 {"id":1,"habitacion":102,"cliente":"Ana Vera","llegada":"2027-03-10","salida":"2027-03-13","noches":3,"huespedes":2,"total":345.00,"estado":"CANCELADA","intentosFallidos":0,"tarjeta":"**** 1111","reembolso":345.00}
+
+2. Exposicion de datos: ver arriba nombre, fechas y tarjeta en la consulta del extrano
+
+3. Entradas extremas
+- Fecha pasada
+  POST /api/reservas -> 201 {"id":2,"habitacion":102,"cliente":"Ana Vera","llegada":"2020-03-10","salida":"2020-03-13","noches":3,"huespedes":2,"total":345.00,"estado":"CREADA","intentosFallidos":0,"tarjeta":"","reembolso":0.00}
+- Huespedes negativos
+  GET /api/habitaciones?llegada=2027-03-10&salida=2027-03-13&huespedes=-5 -> 200 [{"numero":101,"tipo":"simple","capacidad":1,"tarifa":45.00},{"numero":102,"tipo":"doble","capacidad":2,"tarifa":100.00},{"numero":103,"tipo":"doble","capacidad":2,"tarifa":79.99},{"numero":201,"tipo":"triple","capacidad":3,"tarifa":120.00},{"numero":202,"tipo
+- Script como nombre
+  POST /api/reservas -> 201 {"id":3,"habitacion":103,"cliente":"<script>alert(1)</script>","llegada":"2027-03-10","salida":"2027-03-13","noches":3,"huespedes":2,"total":275.97,"estado":"CREADA","intentosFallidos":0,"tarjeta":"","reembolso":0.00}
+- Nombre de 100 000 letras (StackOverflowError en Json.leer)
+  POST /api/reservas -> SIN RESPUESTA en 3 s (TimeoutError)
+
+4. Mensajes de error
+- Id inexistente
+  GET /api/reservas/9999 -> 404 {"error":"RESERVA_NO_EXISTE"}
+- URL mal formada
+  GET /api/habitaciones?llegada=%zz -> 400 <h1>400 Bad Request</h1>URISyntaxException thrown
+
+5. Alerta "User Agent Fuzzer" de ZAP: mismo navegador, dos veces seguidas
+- Crear
+  POST /api/reservas -> 201 {"id":4,"habitacion":202,"cliente":"Ana Vera","llegada":"2027-03-10","salida":"2027-03-13","noches":3,"huespedes":2,"total":517.50,"estado":"CREADA","intentosFallidos":0,"tarjeta":"","reembolso":0.00}
+- Primera cancelacion
+  POST /api/reservas/4/cancelacion -> 200 {"id":4,"habitacion":202,"cliente":"Ana Vera","llegada":"2027-03-10","salida":"2027-03-13","noches":3,"huespedes":2,"total":517.50,"estado":"CANCELADA","intentosFallidos":0,"tarjeta":"","reembolso":0.00}
+- Segunda cancelacion
+  POST /api/reservas/4/cancelacion -> 409 {"error":"ESTADO_INVALIDO"}
