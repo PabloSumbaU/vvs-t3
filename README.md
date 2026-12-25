@@ -1,6 +1,4 @@
-# T3 · Dobles de prueba y seguridad dinámica
-
-Verificación y Validación del Software · Universidad de Cuenca
+# Dobles de prueba y seguridad dinámica
 
 Comparación de herramientas sobre el Sistema de Reserva de Hoteles (SRH):
 
@@ -120,5 +118,3 @@ Los informes se descargan desde cada ejecución, en la sección *Artifacts*.
 - `srh-api/pom.xml`: dependencias de prueba de Mockito 5.25.0, EasyMock 5.7.0 y WireMock 3.13.3.
 - `srh-api/src/test/.../dobles/`: las pruebas de los tres dobles.
 - `pruebas-seguridad/` y `.github/workflows/`: escaneos y ejecución automática.
-
-Los defectos encontrados no se corrigieron: son parte de los resultados.
