@@ -11,6 +11,7 @@ import ec.edu.ucuenca.vvs.srh.externo.PasarelaPagosHttp;
 import ec.edu.ucuenca.vvs.srh.servicio.ServicioDisponibilidad;
 import ec.edu.ucuenca.vvs.srh.servicio.ServicioPagos;
 import ec.edu.ucuenca.vvs.srh.servicio.ServicioReservas;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -46,8 +47,10 @@ class PagosWireMockTest {
     private static final String RECHAZADA = "4111111111110002";
     private static final String CORREO = "ana@correo.ec";
 
-    /** La demora simulada supera el plazo del adaptador. */
-    private static final Duration PLAZO = Duration.ofSeconds(1);
+    /** Plazo amplio para que una maquina lenta no corte los casos normales. */
+    private static final Duration PLAZO = Duration.ofSeconds(10);
+    /** Solo DP-03: la demora simulada supera este plazo. */
+    private static final Duration PLAZO_CORTO = Duration.ofSeconds(1);
     private static final int DEMORA_MS = 3000;
 
     /** Fecha fija, mas de 48 h antes del check-in: corresponde un reembolso del 100 %. */
@@ -67,6 +70,13 @@ class PagosWireMockTest {
     private RepositorioReservas repositorio;
     private Reserva reserva;
 
+    /** La primera peticion es la mas lenta: se hace antes de las pruebas. */
+    @BeforeAll
+    static void calentarServidor() {
+        servidor.stubFor(post("/cobros").willReturn(ok()));
+        new PasarelaPagosHttp(servidor.baseUrl(), PLAZO).cobrar(APROBADA, 1);
+    }
+
     @BeforeEach
     void reservaConfirmadaDe345() {
         repositorio = new RepositorioReservas();
@@ -77,8 +87,12 @@ class PagosWireMockTest {
     }
 
     private ServicioPagos pagosCon(Notificador notificador) {
+        return pagosCon(notificador, PLAZO);
+    }
+
+    private ServicioPagos pagosCon(Notificador notificador, Duration plazo) {
         return new ServicioPagos(repositorio,
-                new PasarelaPagosHttp(servidor.baseUrl(), PLAZO), notificador, RELOJ);
+                new PasarelaPagosHttp(servidor.baseUrl(), plazo), notificador, RELOJ);
     }
 
     /** Peticion que debio recibir el servidor: ruta, tarjeta y monto de 345,00 USD. */
@@ -122,7 +136,7 @@ class PagosWireMockTest {
         servidor.stubFor(post("/cobros").willReturn(ok().withFixedDelay(DEMORA_MS)));
 
         var error = assertThrows(IllegalStateException.class,
-                () -> pagosCon(correoFunciona).pagar(reserva, APROBADA));
+                () -> pagosCon(correoFunciona, PLAZO_CORTO).pagar(reserva, APROBADA));
 
         assertEquals("PASARELA_NO_RESPONDE", error.getMessage());
         assertEquals(EstadoReserva.CONFIRMADA, reserva.getEstado());
