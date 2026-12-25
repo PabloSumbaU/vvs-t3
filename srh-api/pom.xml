@@ -36,6 +36,13 @@
             <version>5.25.0</version>
             <scope>test</scope>
         </dependency>
+        <!-- T3 categoria A: dobles de prueba con EasyMock -->
+        <dependency>
+            <groupId>org.easymock</groupId>
+            <artifactId>easymock</artifactId>
+            <version>5.7.0</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
