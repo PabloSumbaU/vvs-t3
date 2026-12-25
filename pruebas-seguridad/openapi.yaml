@@ -1,0 +1,69 @@
+# Descripcion minima de la API del SRH para que los escaneres conozcan sus operaciones.
+openapi: 3.0.3
+info:
+  title: SRH API
+  version: '1.0'
+servers:
+  - url: http://localhost:9090
+paths:
+  /api/habitaciones:
+    get:
+      summary: Buscar habitaciones
+      parameters:
+        - {name: llegada, in: query, required: true, schema: {type: string}, example: '2027-03-10'}
+        - {name: salida, in: query, required: true, schema: {type: string}, example: '2027-03-13'}
+        - {name: huespedes, in: query, required: true, schema: {type: integer}, example: 2}
+      responses: {'200': {description: Lista de habitaciones}}
+  /api/reservas:
+    post:
+      summary: Crear una reserva
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                habitacion: {type: integer}
+                cliente: {type: string}
+                correo: {type: string}
+                llegada: {type: string}
+                salida: {type: string}
+                huespedes: {type: integer}
+            example:
+              habitacion: 102
+              cliente: Ana Vera
+              correo: ana@correo.ec
+              llegada: '2027-03-10'
+              salida: '2027-03-13'
+              huespedes: 2
+      responses: {'201': {description: Reserva creada}}
+  /api/reservas/{id}:
+    get:
+      summary: Consultar una reserva
+      parameters: [{$ref: '#/components/parameters/id'}]
+      responses: {'200': {description: Reserva}}
+  /api/reservas/{id}/confirmacion:
+    post:
+      summary: Confirmar una reserva
+      parameters: [{$ref: '#/components/parameters/id'}]
+      responses: {'200': {description: Reserva confirmada}}
+  /api/reservas/{id}/pagos:
+    post:
+      summary: Pagar una reserva
+      parameters: [{$ref: '#/components/parameters/id'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {tarjeta: {type: string}}}
+            example: {tarjeta: '4111111111111111'}
+      responses: {'200': {description: Reserva pagada}}
+  /api/reservas/{id}/cancelacion:
+    post:
+      summary: Cancelar una reserva
+      parameters: [{$ref: '#/components/parameters/id'}]
+      responses: {'200': {description: Reserva cancelada}}
+components:
+  parameters:
+    id: {name: id, in: path, required: true, schema: {type: integer}, example: 1}
