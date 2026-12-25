@@ -1,0 +1,35 @@
+-- SRH: esquema conceptual de reservas (USE)
+-- Las fechas se representan con el numero de dia del mes: 10 es el 10 de marzo.
+
+model SRH
+
+enum EstadoReserva { CREADA, CONFIRMADA, PAGADA, CANCELADA }
+
+class Habitacion
+attributes
+  numero : Integer
+  capacidad : Integer
+end
+
+class Reserva
+attributes
+  llegada : Integer
+  salida : Integer
+  huespedes : Integer
+  estado : EstadoReserva
+end
+
+association Asignacion between
+  Habitacion[1] role habitacion
+  Reserva[0..*] role reservas
+end
+
+constraints
+
+context Reserva inv FechasEnOrden:
+  self.llegada < self.salida
+
+context Habitacion inv SinSolapamiento:
+  self.reservas->forAll(r1, r2 |
+    r1 <> r2 implies
+      (r1.salida <= r2.llegada or r2.salida <= r1.llegada))

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRH - Reserva de hotel</title>
+<style>
+  body{font:16px Calibri,Arial,sans-serif;background:#f3f7f8;color:#0c2b30;max-width:640px;margin:2rem auto;padding:0 1rem}
+  section{background:#fff;border:1px solid #d5e0e3;border-radius:8px;padding:1rem 1.25rem;margin-bottom:1rem}
+  label{display:block;margin:.5rem 0}
+  input,select{font:inherit;padding:.35rem;width:100%;box-sizing:border-box}
+  button{font:inherit;background:#0f7c80;color:#fff;border:0;border-radius:6px;padding:.5rem 1rem;margin:.5rem .5rem 0 0;cursor:pointer}
+  #mensaje{font-weight:bold;min-height:1.5em}
+</style>
+</head>
+<body>
+<h1>Reserva de hotel</h1>
+<section>
+  <h2>1. Buscar</h2>
+  <label>Llegada <input type="date" id="llegada"></label>
+  <label>Salida <input type="date" id="salida"></label>
+  <label>Huéspedes <input type="number" id="huespedes" value="2" min="1" max="4"></label>
+  <button id="buscar">Buscar habitaciones</button>
+</section>
+<section>
+  <h2>2. Reservar</h2>
+  <label>Habitación <select id="habitacion"></select></label>
+  <label>Nombre <input id="cliente"></label>
+  <label>Correo <input id="correo"></label>
+  <button id="reservar">Reservar</button>
+</section>
+<section>
+  <h2>3. Pagar</h2>
+  <label>Tarjeta <input id="tarjeta" inputmode="numeric" value="4111111111111111"></label>
+  <button id="pagar">Pagar</button>
+  <button id="cancelar">Cancelar reserva</button>
+</section>
+<p id="mensaje" role="status"></p>
+<script>
+const $ = id => document.getElementById(id);
+let reserva = null;
+async function api(metodo, ruta, cuerpo) {
+  const r = await fetch('/api' + ruta, {method: metodo, body: cuerpo && JSON.stringify(cuerpo)});
+  return r.json();
+}
+function mostrar(r) {
+  $('mensaje').textContent = r.error ? 'Error: ' + r.error
+    : `Reserva ${r.id}: ${r.estado}. Total ${r.total.toFixed(2)} USD. Reembolso ${r.reembolso.toFixed(2)} USD.`;
+}
+$('buscar').onclick = async () => {
+  const q = `llegada=${$('llegada').value}&salida=${$('salida').value}&huespedes=${$('huespedes').value}`;
+  const lista = await api('GET', '/habitaciones?' + q);
+  $('habitacion').replaceChildren();
+  if (lista.error) return mostrar(lista);
+  for (const h of lista) $('habitacion').add(new Option(`${h.numero} - ${h.tipo} - ${h.tarifa.toFixed(2)} USD`, h.numero));
+  $('mensaje').textContent = lista.length + ' habitaciones disponibles';
+};
+$('reservar').onclick = async () => {
+  let r = await api('POST', '/reservas', {habitacion: Number($('habitacion').value), cliente: $('cliente').value,
+    correo: $('correo').value, llegada: $('llegada').value, salida: $('salida').value, huespedes: Number($('huespedes').value)});
+  if (!r.error) { reserva = r.id; r = await api('POST', `/reservas/${reserva}/confirmacion`); }
+  mostrar(r);
+};
+$('pagar').onclick = async () => mostrar(await api('POST', `/reservas/${reserva}/pagos`, {tarjeta: $('tarjeta').value}));
+$('cancelar').onclick = async () => mostrar(await api('POST', `/reservas/${reserva}/cancelacion`));
+</script>
+</body>
+</html>

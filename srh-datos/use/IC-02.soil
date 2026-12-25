@@ -1,0 +1,18 @@
+-- IC-02 (debe ser INVALIDA): las estancias 10-13 y 12-15 se superponen
+!new Habitacion('h102')
+!h102.numero := 102
+!h102.capacidad := 2
+
+!new Reserva('r1')
+!r1.llegada := 10
+!r1.salida := 13
+!r1.huespedes := 2
+!r1.estado := EstadoReserva::CONFIRMADA
+!insert (h102, r1) into Asignacion
+
+!new Reserva('r2')
+!r2.llegada := 12
+!r2.salida := 15
+!r2.huespedes := 1
+!r2.estado := EstadoReserva::CREADA
+!insert (h102, r2) into Asignacion
