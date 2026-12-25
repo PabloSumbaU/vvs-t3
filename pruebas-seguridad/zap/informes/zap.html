@@ -218,7 +218,7 @@ td {
 	</h2>
 
 	<h3>
-		Generated on Fri, 25 Dec 2026 16:57:56
+		Generated on Fri, 25 Dec 2026 17:13:16
 	</h3>
 
 	<h3>
@@ -344,7 +344,7 @@ td {
 					<div>Percentage of responses with status code 2xx</div>
 				</td>
 				<td align="center">
-					<div>15 %</div>
+					<div>28 %</div>
 				</td>
 				</tr>
 			
@@ -362,7 +362,7 @@ td {
 					<div>Percentage of responses with status code 4xx</div>
 				</td>
 				<td align="center">
-					<div>84 %</div>
+					<div>71 %</div>
 				</td>
 				</tr>
 			
@@ -482,6 +482,24 @@ td {
 					<div>Informational</div>
 				</td>
 				<td>
+					<div>http://localhost:9090</div>
+				</td>
+				<td>
+					<div>Percentage of slow responses</div>
+				</td>
+				<td align="center">
+					<div>1 %</div>
+				</td>
+				</tr>
+			
+				<tr>
+				<td class="risk-0">
+					<div>Info</div>
+				</td>
+				<td>
+					<div>Informational</div>
+				</td>
+				<td>
 					<div>https://localhost:9090</div>
 				</td>
 				<td>
@@ -558,7 +576,7 @@ td {
 				<td align="center" class="risk-2">Medium</td>
 				
 				
-				<td align="center">1</td>
+				<td align="center">2</td>
 				
 			</tr>
 			<tr>
@@ -893,11 +911,47 @@ td {
 						<td width="80%"></td>
 					</tr>
 				
+					<tr>
+						<td width="20%"
+							class="indent1">URL</td>
+						<td width="80%"><a href="http://localhost:9090/">http://localhost:9090/</a></td>
+					</tr>
+					<tr>
+						<td width="20%"
+							class="indent2">Node Name</td>
+						<td width="80%">http://localhost:9090/</td>
+					</tr>
+					<tr>
+						<td width="20%"
+							class="indent2">Method</td>
+						<td width="80%">GET</td>
+					</tr>
+					<tr>
+						<td width="20%"
+							class="indent2">Parameter</td>
+						<td width="80%">x-frame-options</td>
+					</tr>
+					<tr>
+						<td width="20%"
+							class="indent2">Attack</td>
+						<td width="80%"></td>
+					</tr>
+					<tr>
+						<td width="20%"
+							class="indent2">Evidence</td>
+						<td width="80%"></td>
+					</tr>
+					<tr>
+						<td width="20%"
+							class="indent2">Other Info</td>
+						<td width="80%"></td>
+					</tr>
+				
 				<tr>
 					<td width="20%">Instances</td>
 					
 					
-					<td width="80%">1</td>
+					<td width="80%">2</td>
 					
 				</tr>
 				<tr>
@@ -961,48 +1015,6 @@ td {
 						<td width="20%"
 							class="indent2">Node Name</td>
 						<td width="80%">http://localhost:9090/api/habitaciones (huespedes,llegada,salida)</td>
-					</tr>
-					<tr>
-						<td width="20%"
-							class="indent2">Method</td>
-						<td width="80%">GET</td>
-					</tr>
-					<tr>
-						<td width="20%"
-							class="indent2">Parameter</td>
-						<td width="80%">x-content-type-options</td>
-					</tr>
-					<tr>
-						<td width="20%"
-							class="indent2">Attack</td>
-						<td width="80%"></td>
-					</tr>
-					<tr>
-						<td width="20%"
-							class="indent2">Evidence</td>
-						<td width="80%"></td>
-					</tr>
-					<tr>
-						<td width="20%"
-							class="indent2">Other Info</td>
-						<td width="80%">
-							<div>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.</div>
-							<br />
-						
-							<div>At &quot;High&quot; threshold this scan rule will not alert on client or server error responses.</div>
-							
-						</td>
-					</tr>
-				
-					<tr>
-						<td width="20%"
-							class="indent1">URL</td>
-						<td width="80%"><a href="http://localhost:9090/api/reservas/1">http://localhost:9090/api/reservas/1</a></td>
-					</tr>
-					<tr>
-						<td width="20%"
-							class="indent2">Node Name</td>
-						<td width="80%">http://localhost:9090/api/reservas/1</td>
 					</tr>
 					<tr>
 						<td width="20%"
@@ -1129,6 +1141,48 @@ td {
 						<td width="20%"
 							class="indent2">Node Name</td>
 						<td width="80%">http://localhost:9090/api/reservas/1/confirmacion</td>
+					</tr>
+					<tr>
+						<td width="20%"
+							class="indent2">Method</td>
+						<td width="80%">POST</td>
+					</tr>
+					<tr>
+						<td width="20%"
+							class="indent2">Parameter</td>
+						<td width="80%">x-content-type-options</td>
+					</tr>
+					<tr>
+						<td width="20%"
+							class="indent2">Attack</td>
+						<td width="80%"></td>
+					</tr>
+					<tr>
+						<td width="20%"
+							class="indent2">Evidence</td>
+						<td width="80%"></td>
+					</tr>
+					<tr>
+						<td width="20%"
+							class="indent2">Other Info</td>
+						<td width="80%">
+							<div>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.</div>
+							<br />
+						
+							<div>At &quot;High&quot; threshold this scan rule will not alert on client or server error responses.</div>
+							
+						</td>
+					</tr>
+				
+					<tr>
+						<td width="20%"
+							class="indent1">URL</td>
+						<td width="80%"><a href="http://localhost:9090/api/reservas/1/pagos">http://localhost:9090/api/reservas/1/pagos</a></td>
+					</tr>
+					<tr>
+						<td width="20%"
+							class="indent2">Node Name</td>
+						<td width="80%">http://localhost:9090/api/reservas/1/pagos ()({tarjeta})</td>
 					</tr>
 					<tr>
 						<td width="20%"
@@ -1411,12 +1465,12 @@ $(&#39;cancelar&#39;).onclick = async () =&gt; mostrar(await api(&#39;POST&#39;,
 					<tr>
 						<td width="20%"
 							class="indent1">URL</td>
-						<td width="80%"><a href="http://localhost:9090/api/reservas/1/cancelacion">http://localhost:9090/api/reservas/1/cancelacion</a></td>
+						<td width="80%"><a href="http://localhost:9090/api/reservas">http://localhost:9090/api/reservas</a></td>
 					</tr>
 					<tr>
 						<td width="20%"
 							class="indent2">Node Name</td>
-						<td width="80%">http://localhost:9090/api/reservas/1/cancelacion</td>
+						<td width="80%">http://localhost:9090/api/reservas ()({habitacion,cliente,correo,llegada,salida,huespedes})</td>
 					</tr>
 					<tr>
 						<td width="20%"
@@ -1447,12 +1501,12 @@ $(&#39;cancelar&#39;).onclick = async () =&gt; mostrar(await api(&#39;POST&#39;,
 					<tr>
 						<td width="20%"
 							class="indent1">URL</td>
-						<td width="80%"><a href="http://localhost:9090/api/reservas/1/confirmacion">http://localhost:9090/api/reservas/1/confirmacion</a></td>
+						<td width="80%"><a href="http://localhost:9090/api/reservas/1/cancelacion">http://localhost:9090/api/reservas/1/cancelacion</a></td>
 					</tr>
 					<tr>
 						<td width="20%"
 							class="indent2">Node Name</td>
-						<td width="80%">http://localhost:9090/api/reservas/1/confirmacion</td>
+						<td width="80%">http://localhost:9090/api/reservas/1/cancelacion</td>
 					</tr>
 					<tr>
 						<td width="20%"
