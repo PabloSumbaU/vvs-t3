@@ -1,0 +1,61 @@
+# T3: escanea con Nuclei el SRH que se levanta dentro de la misma maquina de GitHub.
+name: Seguridad (Nuclei)
+
+on:
+  push:
+    paths: ['pruebas-seguridad/**', '.github/workflows/seguridad.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NUCLEI: '3.11.1'
+  PLANTILLAS: 'v10.5.4'
+  DESTINO: http://127.0.0.1:9090
+  DISABLE_NUCLEI_TEMPLATES_PUBLIC_DOWNLOAD: 'true'
+
+jobs:
+  nuclei:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Instalar Nuclei y las plantillas publicas
+        run: |
+          mkdir -p "$RUNNER_TEMP/nuclei" informes && cd "$RUNNER_TEMP/nuclei"
+          url="https://github.com/projectdiscovery/nuclei/releases/download/v${NUCLEI}"
+          zip="nuclei_${NUCLEI}_linux_amd64.zip"
+          curl -fsSLO "$url/$zip" -O "$url/nuclei_${NUCLEI}_checksums.txt"
+          grep "$zip" "nuclei_${NUCLEI}_checksums.txt" | sha256sum -c -
+          unzip -q "$zip" nuclei && pwd >> "$GITHUB_PATH"
+          git clone -q --depth 1 --branch "$PLANTILLAS" https://github.com/projectdiscovery/nuclei-templates.git plantillas
+      - name: Iniciar el SRH
+        run: |
+          mvn -B -ntp -q -f srh-api/pom.xml compile
+          java -Dsrh.puerto=9090 -cp srh-api/target/classes ec.edu.ucuenca.vvs.srh.SrhApp > informes/srh.log 2>&1 &
+          curl -s --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null "$DESTINO/"
+      - name: Plantilla propia (reserva ajena)
+        run: nuclei -duc -ni -nc -t pruebas-seguridad/nuclei/reserva-ajena.yaml -u "$DESTINO" -o informes/propia.txt
+      - name: Plantillas publicas
+        run: >
+          nuclei -duc -ni -nc -nmhe -rl 300 -stats -si 60
+          -t "$RUNNER_TEMP/nuclei/plantillas/http" -u "$DESTINO"
+          -o informes/publicas.txt -je informes/publicas.json
+      - name: Resumen
+        if: always()
+        run: |
+          for f in propia publicas; do
+            { echo "### $f"; echo '```'; cat "informes/$f.txt" 2>/dev/null || echo "sin resultados"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Guardar informes
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informes-nuclei
+          path: informes/
