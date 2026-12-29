@@ -1,0 +1,41 @@
+# T3: comprueba RNF-01 con k6 (50 usuarios, p95 de 500 ms o menos y sin errores).
+name: Rendimiento con k6 (Capelo)
+
+on:
+  push:
+    paths: ['capelo-rendimiento/**', 'srh-api/src/main/**', '.github/workflows/capelo-rendimiento.yml']
+  pull_request:
+    paths: ['capelo-rendimiento/**', 'srh-api/src/main/**', '.github/workflows/capelo-rendimiento.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: grafana/setup-k6-action@v1
+      - name: Iniciar el SRH
+        run: |
+          mvn -B -ntp -q -f srh-api/pom.xml compile
+          java -cp srh-api/target/classes ec.edu.ucuenca.vvs.srh.SrhApp > srh.log 2>&1 &
+          curl --retry 20 --retry-delay 1 --retry-connrefused -fsS -o /dev/null http://localhost:8080/
+      - name: k6 con 50 usuarios
+        run: java capelo-rendimiento/Medir.java k6 50 200
+      - name: Resumen
+        if: always()
+        run: |
+          { echo '### k6, 50 usuarios'; echo '```'; cat capelo-rendimiento/resultados/k6-50.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar informes
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informes-rendimiento
+          path: capelo-rendimiento/resultados/k6-50.txt
