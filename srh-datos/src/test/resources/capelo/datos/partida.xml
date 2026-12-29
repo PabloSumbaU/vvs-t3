@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Datos de partida para DbUnit: los mismos que CasosEsquema carga con INSERT. -->
+<dataset>
+    <habitacion numero="102" tipo="DOBLE" capacidad="2" tarifa="100.00"/>
+    <habitacion numero="103" tipo="DOBLE" capacidad="2" tarifa="79.99"/>
+    <cliente id="1" nombre="Ana Vera" correo="ana@correo.ec"/>
+    <reserva id="1" habitacion="102" cliente_id="1" llegada="2027-03-10" salida="2027-03-13" estado="CONFIRMADA"/>
+</dataset>

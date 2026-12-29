@@ -17,7 +17,9 @@
         <h2.version>2.3.232</h2.version>
         <testcontainers.version>2.0.5</testcontainers.version>
         <postgresql.version>42.7.13</postgresql.version>
-        <pruebas.excluidas></pruebas.excluidas>
+        <dbunit.version>3.5.3</dbunit.version>
+        <pruebas.excluidas>medicion</pruebas.excluidas>
+        <pruebas.incluidas></pruebas.incluidas>
     </properties>
 
     <dependencies>
@@ -46,7 +48,14 @@
             <version>${postgresql.version}</version>
             <scope>test</scope>
         </dependency>
-        <!-- Sin salida de registro de Testcontainers -->
+        <!-- T3: preparacion y comparacion de datos con XML -->
+        <dependency>
+            <groupId>org.dbunit</groupId>
+            <artifactId>dbunit</artifactId>
+            <version>${dbunit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Fija la version de slf4j que comparten Testcontainers y DbUnit, sin salida de registro -->
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
@@ -73,6 +82,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.2</version>
                 <configuration>
+                    <groups>${pruebas.incluidas}</groups>
                     <excludedGroups>${pruebas.excluidas}</excludedGroups>
                 </configuration>
             </plugin>
@@ -80,11 +90,19 @@
     </build>
 
     <profiles>
-        <!-- mvn test -Psin-docker : solo H2, para una maquina sin Docker -->
+        <!-- mvn test -Psin-docker : solo H2 y DbUnit sobre H2, para una maquina sin Docker -->
         <profile>
             <id>sin-docker</id>
             <properties>
-                <pruebas.excluidas>docker</pruebas.excluidas>
+                <pruebas.excluidas>medicion | docker</pruebas.excluidas>
+            </properties>
+        </profile>
+        <!-- mvn test -Pmedicion : solo mide tiempos y escribe target/tiempos.csv -->
+        <profile>
+            <id>medicion</id>
+            <properties>
+                <pruebas.incluidas>medicion</pruebas.incluidas>
+                <pruebas.excluidas></pruebas.excluidas>
             </properties>
         </profile>
     </profiles>
