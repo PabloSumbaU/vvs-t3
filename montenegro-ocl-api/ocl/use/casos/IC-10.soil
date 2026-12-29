@@ -1,0 +1,10 @@
+-- IC-10 (debe ser INVALIDA): llegada igual a salida
+!new Habitacion('h102')
+!h102.numero := 102
+!h102.capacidad := 2
+!new Reserva('r1')
+!r1.llegada := 10
+!r1.salida := 10
+!r1.huespedes := 1
+!r1.estado := EstadoReserva::CREADA
+!insert (h102, r1) into Asignacion

@@ -1,0 +1,8 @@
+import 'srh.ecore'
+package srh
+context Reserva
+  inv FechasEnOrden: self.llegada < self.salida
+context Habitacion
+  inv SinSolapamiento: self.reservas->forAll(r1, r2 | r1 <> r2 implies
+    (r1.salida <= r2.llegada or r2.salida <= r1.llegada))
+endpackage

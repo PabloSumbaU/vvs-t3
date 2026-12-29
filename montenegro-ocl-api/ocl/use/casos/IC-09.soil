@@ -1,0 +1,10 @@
+-- IC-09 (debe ser INVALIDA): reserva con 0 huespedes
+!new Habitacion('h102')
+!h102.numero := 102
+!h102.capacidad := 2
+!new Reserva('r1')
+!r1.llegada := 10
+!r1.salida := 13
+!r1.huespedes := 0
+!r1.estado := EstadoReserva::CREADA
+!insert (h102, r1) into Asignacion

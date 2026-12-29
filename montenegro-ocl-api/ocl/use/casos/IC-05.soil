@@ -1,0 +1,19 @@
+-- IC-05 (debe ser VALIDA): mismas fechas en habitaciones distintas
+!new Habitacion('h102')
+!h102.numero := 102
+!h102.capacidad := 2
+!new Habitacion('h103')
+!h103.numero := 103
+!h103.capacidad := 2
+!new Reserva('r1')
+!r1.llegada := 10
+!r1.salida := 13
+!r1.huespedes := 2
+!r1.estado := EstadoReserva::CONFIRMADA
+!insert (h102, r1) into Asignacion
+!new Reserva('r2')
+!r2.llegada := 10
+!r2.salida := 13
+!r2.huespedes := 2
+!r2.estado := EstadoReserva::CONFIRMADA
+!insert (h103, r2) into Asignacion
