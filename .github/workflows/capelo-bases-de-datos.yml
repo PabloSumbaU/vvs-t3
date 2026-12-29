@@ -1,0 +1,37 @@
+# T3: ejecuta los casos de srh-datos en H2 y PostgreSQL (Testcontainers) y mide los tiempos.
+name: Bases de datos (Capelo)
+
+on:
+  push:
+    paths: ['srh-datos/**', '.github/workflows/capelo-bases-de-datos.yml']
+  pull_request:
+    paths: ['srh-datos/**', '.github/workflows/capelo-bases-de-datos.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bases-de-datos:
+    runs-on: ubuntu-latest   # ya trae Docker para Testcontainers
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Mismos casos en H2 y PostgreSQL, con INSERT y con DbUnit
+        run: mvn -B -ntp -f srh-datos/pom.xml test
+      - name: Tiempos de cada motor
+        run: |
+          mvn -B -ntp -f srh-datos/pom.xml test -Pmedicion
+          { echo '### Tiempos (ms)'; echo '```'; cat srh-datos/target/tiempos.csv; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar informes
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informes-bases-de-datos
+          path: |
+            srh-datos/target/surefire-reports/
+            srh-datos/target/tiempos.csv

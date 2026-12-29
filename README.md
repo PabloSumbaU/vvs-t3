@@ -103,12 +103,21 @@ node C:\vvs\t3\pruebas-seguridad\manual\revision.mjs
 
 Comprueba el acceso a reservas ajenas, la exposición de datos, las entradas extremas y los mensajes de error. Hay una salida de ejemplo en `pruebas-seguridad/manual/resultado.txt`.
 
+## Bases de datos y rendimiento
+
+Parte de Christian Capelo. Cada carpeta tiene su guía:
+
+- **[Bases de datos](srh-datos/README.md):** H2, Testcontainers con PostgreSQL y DbUnit.
+- **[Rendimiento](capelo-rendimiento/README.md):** JMeter, k6 y Gatling.
+
 ## GitHub Actions
 
 | Flujo | Cuándo corre | Qué hace |
 |---|---|---|
 | `pruebas.yml` | En cada push | Pruebas de dobles y suite completa |
 | `seguridad.yml` | Al cambiar `pruebas-seguridad/`, o a mano | Nuclei con la plantilla propia y las públicas |
+| `capelo-bases-de-datos.yml` | Al cambiar `srh-datos/`, o a mano | Las 78 pruebas en H2 y PostgreSQL, y sus tiempos |
+| `capelo-rendimiento.yml` | Al cambiar `capelo-rendimiento/` o el código de `srh-api`, o a mano | k6 con 50 usuarios contra RNF-01 |
 
 Los informes se descargan desde cada ejecución, en la sección *Artifacts*.
 
