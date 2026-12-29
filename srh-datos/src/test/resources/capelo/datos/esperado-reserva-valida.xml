@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Contenido esperado de la tabla reserva despues de guardar la reserva 2. -->
+<dataset>
+    <reserva id="1" habitacion="102" cliente_id="1" llegada="2027-03-10" salida="2027-03-13" estado="CONFIRMADA"/>
+    <reserva id="2" habitacion="103" cliente_id="1" llegada="2027-03-10" salida="2027-03-13" estado="CREADA"/>
+</dataset>
