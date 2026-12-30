@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="srh" nsURI="http://ucuenca.edu.ec/vvs/srh" nsPrefix="srh">
+  <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+    <details key="validationDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>
+  </eAnnotations>
+  <eClassifiers xsi:type="ecore:EEnum" name="EstadoReserva">
+    <eLiterals name="CREADA"/><eLiterals name="CONFIRMADA" value="1"/><eLiterals name="PAGADA" value="2"/><eLiterals name="CANCELADA" value="3"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Hotel">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="habitaciones" upperBound="-1" eType="#//Habitacion" containment="true"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Habitacion">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="SinSolapamiento"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="SinSolapamiento" value="self.reservas-&gt;select(r | r.estado &lt;&gt; EstadoReserva::CANCELADA)-&gt;forAll(r1, r2 | r1 &lt;&gt; r2 implies (r1.salida &lt;= r2.llegada or r2.salida &lt;= r1.llegada))"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="numero" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="capacidad" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="reservas" upperBound="-1" eType="#//Reserva" containment="true" eOpposite="#//Reserva/habitacion"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Reserva">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="FechasEnOrden CapacidadSuficiente"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="FechasEnOrden" value="self.llegada &lt; self.salida"/>
+      <details key="CapacidadSuficiente" value="self.huespedes &gt;= 1 and self.huespedes &lt;= self.habitacion.capacidad"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="llegada" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="salida" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="huespedes" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="estado" eType="#//EstadoReserva"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="habitacion" lowerBound="1" eType="#//Habitacion" eOpposite="#//Habitacion/reservas"/>
+  </eClassifiers>
+</ecore:EPackage>

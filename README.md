@@ -110,6 +110,10 @@ Parte de Christian Capelo. Cada carpeta tiene su guía:
 - **[Bases de datos](srh-datos/README.md):** H2, Testcontainers con PostgreSQL y DbUnit.
 - **[Rendimiento](capelo-rendimiento/README.md):** JMeter, k6 y Gatling.
 
+## Esquemas conceptuales y pruebas de API
+
+Parte de Ronny Montenegro: **[guía](montenegro-ocl-api/README.md)** de USE, Alloy, Eclipse OCL, Newman, Karate y REST Assured.
+
 ## GitHub Actions
 
 | Flujo | Cuándo corre | Qué hace |
@@ -118,6 +122,7 @@ Parte de Christian Capelo. Cada carpeta tiene su guía:
 | `seguridad.yml` | Al cambiar `pruebas-seguridad/`, o a mano | Nuclei con la plantilla propia y las públicas |
 | `capelo-bases-de-datos.yml` | Al cambiar `srh-datos/`, o a mano | Las 78 pruebas en H2 y PostgreSQL, y sus tiempos |
 | `capelo-rendimiento.yml` | Al cambiar `capelo-rendimiento/` o el código de `srh-api`, o a mano | k6 con 50 usuarios contra RNF-01 |
+| `montenegro-ocl-api.yml` | Al cambiar `montenegro-ocl-api/`, `srh-api/` o `srh-datos/use/`, o a mano | REST Assured, Newman, Karate, USE y Alloy |
 
 Los informes se descargan desde cada ejecución, en la sección *Artifacts*.
 

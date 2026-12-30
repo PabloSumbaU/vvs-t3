@@ -1,0 +1,65 @@
+# T3: pruebas de API (REST Assured, Newman, Karate) y esquemas conceptuales (USE, Alloy).
+name: OCL y API (Montenegro)
+
+on:
+  push:
+    paths: ['montenegro-ocl-api/**', 'srh-api/**', 'srh-datos/use/**', '.github/workflows/montenegro-ocl-api.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: REST Assured
+        run: mvn -B -ntp -f srh-api/pom.xml test -Dtest=ApiReservasTest
+      - name: Iniciar el SRH
+        run: |
+          mvn -B -ntp -q -f srh-api/pom.xml compile
+          java -cp srh-api/target/classes ec.edu.ucuenca.vvs.srh.SrhApp > srh.log 2>&1 &
+          echo $! > srh.pid
+          curl --retry 20 --retry-delay 1 --retry-connrefused -fsS -o /dev/null http://localhost:8080/
+      # Copia con fechas separadas: la coleccion original las elige al azar y a veces chocan
+      - name: Newman
+        run: npx --yes newman@6.2.3 run montenegro-ocl-api/api/postman/SRH.sin_choques.postman_collection.json
+      - name: Reiniciar el SRH
+        if: always()
+        run: |
+          kill "$(cat srh.pid)"
+          timeout 20 bash -c 'while curl -s -o /dev/null http://localhost:8080/; do sleep 1; done'
+          java -cp srh-api/target/classes ec.edu.ucuenca.vvs.srh.SrhApp > srh-karate.log 2>&1 &
+          curl --retry 20 --retry-delay 1 --retry-connrefused -fsS -o /dev/null http://localhost:8080/
+      - name: Karate
+        if: always()
+        run: |
+          curl -fsSL -o karate.jar https://github.com/karatelabs/karate/releases/download/v1.4.1/karate-1.4.1.jar
+          java -jar karate.jar -g montenegro-ocl-api/api/karate -o informes-karate montenegro-ocl-api/api/karate/reservas.feature
+      - name: Guardar informes
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informes-api
+          path: informes-karate/
+
+  esquemas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: USE y Alloy
+        run: |
+          curl -fsSL -o alloy.jar https://github.com/AlloyTools/org.alloytools.alloy/releases/download/v6.2.0/org.alloytools.alloy.dist.jar
+          curl -fsSL -o use.zip https://github.com/useocl/use/releases/download/v7.1.1/use-7.1.1.zip
+          unzip -q use.zip
+          python3 montenegro-ocl-api/scripts/ejecutar_ocl.py use-7.1.1/lib/use-gui.jar alloy.jar

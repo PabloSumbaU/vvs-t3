@@ -1,0 +1,10 @@
+-- IC-08 (debe ser VALIDA): huespedes igual a la capacidad
+!new Habitacion('h102')
+!h102.numero := 102
+!h102.capacidad := 2
+!new Reserva('r1')
+!r1.llegada := 10
+!r1.salida := 13
+!r1.huespedes := 2
+!r1.estado := EstadoReserva::CREADA
+!insert (h102, r1) into Asignacion
