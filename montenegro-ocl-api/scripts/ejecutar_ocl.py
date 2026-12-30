@@ -8,7 +8,7 @@ USE, ALLOY = (str(Path(a).resolve()) for a in sys.argv[1:3])
 out, tiempos = {}, {}
 
 def run(cmd, cwd):
-    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
     if p.returncode: sys.exit(p.stdout + p.stderr)
     return p.stdout + p.stderr
 
@@ -23,8 +23,10 @@ for v in ("original", "corregido"):
         out["USE", v, n] = m.group(1) == "0"
     tiempos["USE", v] = time.time() - t
     t = time.time()
-    with tempfile.TemporaryDirectory() as d:
-        s = run(["java", "-jar", ALLOY, "exec", "-f", "-o", d, "-c", "*", f"{R}/ocl/alloy/srh_{v}.als"], R)
+    # En Windows, java sustituye "*" por los archivos de la carpeta actual:
+    # por eso Alloy se ejecuta desde una carpeta vacia.
+    with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as vacia:
+        s = run(["java", "-jar", ALLOY, "exec", "-f", "-o", d, "-c", "*", f"{R}/ocl/alloy/srh_{v}.als"], vacia)
     tiempos["Alloy", v] = time.time() - t
     for n, res in re.findall(r"run\s+Acepta(\d+)\s.*?(UNSAT|SAT)", s):
         out["Alloy", v, int(n)] = res == "SAT"
