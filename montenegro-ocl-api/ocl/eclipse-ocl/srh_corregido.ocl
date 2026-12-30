@@ -1,9 +1,0 @@
-import 'srh.ecore'
-package srh
-context Reserva
-  inv FechasEnOrden: self.llegada < self.salida
-  inv CapacidadSuficiente: self.huespedes >= 1 and self.huespedes <= self.habitacion.capacidad
-context Habitacion
-  inv SinSolapamiento: self.reservas->select(r | r.estado <> EstadoReserva::CANCELADA)->forAll(r1, r2 |
-    r1 <> r2 implies (r1.salida <= r2.llegada or r2.salida <= r1.llegada))
-endpackage

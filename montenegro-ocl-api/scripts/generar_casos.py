@@ -71,7 +71,8 @@ run CanceladaNoBloquea for 3 but 6 Int
 def generar():
     for n, (ok, d, habs, res) in CASOS.items():
         (R/f"use/casos/IC-{n:02d}.soil").write_text(soil(n, ok, d, habs, res))
-        (R/f"eclipse-ocl/instancias/IC-{n:02d}.xmi").write_text(xmi(habs, res))
+        for v in ("original", "corregido"):
+            (R/f"eclipse-ocl/embebido/{v}/instancias/IC-{n:02d}.xmi").write_text(xmi(habs, res))
     for v, inv in INV.items():
         t = BASE.format(v=v) + inv + PROPIEDADES + "\n// Configuraciones: SAT = el esquema la acepta\n"
         for n, (_, _, habs, res) in CASOS.items():
