@@ -24,7 +24,9 @@ python montenegro-ocl-api/scripts/ejecutar_ocl.py montenegro-ocl-api/tools/use-7
 
 Original: 8 de 12 casos coinciden con el dominio. Corregido: 12 de 12. Los casos se definen en `scripts/generar_casos.py`; al ejecutarlo regenera los `.soil`, `.xmi` y `.als`.
 
-**Eclipse OCL (manual, aún sin ejecutar):** importe `ocl/eclipse-ocl/` en Eclipse Modeling Tools con el SDK de OCL, abra cada instancia `.xmi`, cargue `srh_original.ocl` (menú OCL > Load Document), ejecute Validate y repita con `srh_corregido.ocl`.
+**Eclipse OCL (manual):** importe `ocl/eclipse-ocl/embebido/` en un proyecto de Eclipse Modeling Tools con el SDK de OCL. Abra cada instancia de `original/instancias/` con *Sample Reflective Ecore Model Editor* y ejecute *Validate* sobre `Hotel`; repita en `corregido/instancias/`. Las reglas están dentro de cada `srh.ecore`.
+
+Resultado: 8 de 12 con el original y 12 de 12 con el corregido. Con los `.ocl` cargados mediante *Load Document*, *Validate* no aplicó ninguna regla.
 
 ## Pruebas de API
 

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<srh:Hotel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:srh="http://ucuenca.edu.ec/vvs/srh" xsi:schemaLocation="http://ucuenca.edu.ec/vvs/srh ../srh.ecore">
+  <habitaciones numero="102" capacidad="2">
+    <reservas llegada="10" salida="20" huespedes="1" estado="PAGADA"/>
+    <reservas llegada="12" salida="14" huespedes="1" estado="CREADA"/>
+  </habitaciones>
+</srh:Hotel>

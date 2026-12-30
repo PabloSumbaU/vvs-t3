@@ -1,0 +1,108 @@
+newman
+
+SRH - API (casos PS-01 a PS-06)
+
+□ Flujo principal
+└ Buscar habitaciones
+  GET http://localhost:8080/api/habitaciones?llegada=2027-10-23&salida=2027-10-26&huespedes=2 [200 OK, 368B, 68ms]
+  √  responde 200
+  √  incluye la habitacion 102
+
+└ Crear reserva
+  POST http://localhost:8080/api/reservas [201 Created, 329B, 9ms]
+  √  responde 201
+  √  queda CREADA por 345,00 USD
+
+└ Confirmar
+  POST http://localhost:8080/api/reservas/1/confirmacion [200 OK, 328B, 4ms]
+  √  queda CONFIRMADA
+
+└ Pagar
+  POST http://localhost:8080/api/reservas/1/pagos [200 OK, 333B, 7ms]
+  √  responde 200
+  √  estado PAGADA
+
+□ PS-02 Capacidad
+└ Buscar para 2 huespedes
+  GET http://localhost:8080/api/habitaciones?llegada=2027-05-28&salida=2027-05-31&huespedes=2 [200 OK, 308B, 46ms]
+  1. PS-02 incluye 102, 103, 201 y 202
+
+□ PS-03 y PS-04 Errores
+└ Reserva inexistente
+  GET http://localhost:8080/api/reservas/9999 [404 Not Found, 159B, 4ms]
+  √  PS-03 responde 404
+
+└ Huespedes no entero
+  POST http://localhost:8080/api/reservas [400 Bad Request, 159B, 4ms]
+  √  PS-04 responde 400 ERROR_HUESPEDES
+
+□ PS-05 Tres pagos rechazados
+└ Crear reserva
+  POST http://localhost:8080/api/reservas [201 Created, 329B, 4ms]
+  √  responde 201
+  √  queda CREADA por 345,00 USD
+
+└ Confirmar
+  POST http://localhost:8080/api/reservas/2/confirmacion [200 OK, 328B, 5ms]
+  √  queda CONFIRMADA
+
+└ Rechazo 1
+  POST http://localhost:8080/api/reservas/2/pagos [402 Payment Required, 342B, 3ms]
+  √  responde 402
+  √  estado CONFIRMADA
+
+└ Rechazo 2
+  POST http://localhost:8080/api/reservas/2/pagos [402 Payment Required, 342B, 2ms]
+  √  responde 402
+  √  estado CONFIRMADA
+
+└ Rechazo 3
+  POST http://localhost:8080/api/reservas/2/pagos [402 Payment Required, 341B, 2ms]
+  √  responde 402
+  √  estado CANCELADA
+
+□ PS-06 Tarjeta
+└ Crear reserva
+  POST http://localhost:8080/api/reservas [201 Created, 329B, 4ms]
+  √  responde 201
+  √  queda CREADA por 345,00 USD
+
+└ Confirmar
+  POST http://localhost:8080/api/reservas/3/confirmacion [200 OK, 328B, 3ms]
+  √  queda CONFIRMADA
+
+└ Pagar
+  POST http://localhost:8080/api/reservas/3/pagos [200 OK, 333B, 3ms]
+  √  responde 200
+  √  estado PAGADA
+
+└ Consultar
+  GET http://localhost:8080/api/reservas/3 [200 OK, 333B, 3ms]
+  √  PS-06 solo muestra los 4 ultimos digitos
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               16 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               16 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                6 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               25 │                1 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 1486ms                                    │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 2.93kB (approx)                          │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 10ms [min: 2ms, max: 68ms, s.d.: 18ms] │
+└───────────────────────────────────────────────────────────────┘
+
+[31m  # [39m[31m failure        [39m[31m detail                                                                [39m
+[90m    [39m[90m                [39m[90m                                                                       [39m
+ 1.  AssertionError  PS-02 incluye 102, 103, 201 y 202                                     
+                     expected [ 103, 201, 202 ] to be a superset of [ 102, 103, 201, 202 ] 
+                     at assertion:0 in test-script                                         
+                     inside "PS-02 Capacidad / Buscar para 2 huespedes"                    
