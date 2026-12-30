@@ -25,9 +25,18 @@ jobs:
         run: |
           mvn -B -ntp -q -f srh-api/pom.xml compile
           java -cp srh-api/target/classes ec.edu.ucuenca.vvs.srh.SrhApp > srh.log 2>&1 &
+          echo $! > srh.pid
           curl --retry 20 --retry-delay 1 --retry-connrefused -fsS -o /dev/null http://localhost:8080/
+      # Copia con fechas separadas: la coleccion original las elige al azar y a veces chocan
       - name: Newman
-        run: npx --yes newman@6.2.3 run srh-api/pruebas-sistema/SRH.postman_collection.json
+        run: npx --yes newman@6.2.3 run montenegro-ocl-api/api/postman/SRH.sin_choques.postman_collection.json
+      - name: Reiniciar el SRH
+        if: always()
+        run: |
+          kill "$(cat srh.pid)"
+          timeout 20 bash -c 'while curl -s -o /dev/null http://localhost:8080/; do sleep 1; done'
+          java -cp srh-api/target/classes ec.edu.ucuenca.vvs.srh.SrhApp > srh-karate.log 2>&1 &
+          curl --retry 20 --retry-delay 1 --retry-connrefused -fsS -o /dev/null http://localhost:8080/
       - name: Karate
         if: always()
         run: |

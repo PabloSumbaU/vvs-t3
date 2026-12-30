@@ -2,82 +2,82 @@ newman
 
 SRH - API (casos PS-01 a PS-06)
 
-❏ Flujo principal
-↳ Buscar habitaciones
-  GET http://localhost:8080/api/habitaciones?llegada=2027-02-22&salida=2027-02-25&huespedes=2 [200 OK, 368B, 77ms]
-  ✓  responde 200
-  ✓  incluye la habitacion 102
+□ Flujo principal
+└ Buscar habitaciones
+  GET http://localhost:8080/api/habitaciones?llegada=2027-08-06&salida=2027-08-09&huespedes=2 [200 OK, 368B, 90ms]
+  √  responde 200
+  √  incluye la habitacion 102
 
-↳ Crear reserva
-  POST http://localhost:8080/api/reservas [201 Created, 329B, 19ms]
-  ✓  responde 201
-  ✓  queda CREADA por 345,00 USD
+└ Crear reserva
+  POST http://localhost:8080/api/reservas [201 Created, 329B, 15ms]
+  √  responde 201
+  √  queda CREADA por 345,00 USD
 
-↳ Confirmar
-  POST http://localhost:8080/api/reservas/1/confirmacion [200 OK, 328B, 8ms]
-  ✓  queda CONFIRMADA
+└ Confirmar
+  POST http://localhost:8080/api/reservas/1/confirmacion [200 OK, 328B, 6ms]
+  √  queda CONFIRMADA
 
-↳ Pagar
-  POST http://localhost:8080/api/reservas/1/pagos [200 OK, 333B, 20ms]
-  ✓  responde 200
-  ✓  estado PAGADA
+└ Pagar
+  POST http://localhost:8080/api/reservas/1/pagos [200 OK, 333B, 10ms]
+  √  responde 200
+  √  estado PAGADA
 
-❏ PS-02 Capacidad
-↳ Buscar para 2 huespedes
-  GET http://localhost:8080/api/habitaciones?llegada=2027-06-23&salida=2027-06-26&huespedes=2 [200 OK, 368B, 52ms]
-  ✓  PS-02 incluye 102, 103, 201 y 202
+□ PS-02 Capacidad
+└ Buscar para 2 huespedes
+  GET http://localhost:8080/api/habitaciones?llegada=2027-08-12&salida=2027-08-15&huespedes=2 [200 OK, 368B, 50ms]
+  √  PS-02 incluye 102, 103, 201 y 202
 
-❏ PS-03 y PS-04 Errores
-↳ Reserva inexistente
-  GET http://localhost:8080/api/reservas/9999 [404 Not Found, 159B, 8ms]
-  ✓  PS-03 responde 404
+□ PS-03 y PS-04 Errores
+└ Reserva inexistente
+  GET http://localhost:8080/api/reservas/9999 [404 Not Found, 159B, 4ms]
+  √  PS-03 responde 404
 
-↳ Huespedes no entero
-  POST http://localhost:8080/api/reservas [400 Bad Request, 159B, 9ms]
-  ✓  PS-04 responde 400 ERROR_HUESPEDES
+└ Huespedes no entero
+  POST http://localhost:8080/api/reservas [400 Bad Request, 159B, 5ms]
+  √  PS-04 responde 400 ERROR_HUESPEDES
 
-❏ PS-05 Tres pagos rechazados
-↳ Crear reserva
-  POST http://localhost:8080/api/reservas [201 Created, 329B, 12ms]
-  ✓  responde 201
-  ✓  queda CREADA por 345,00 USD
+□ PS-05 Tres pagos rechazados
+└ Crear reserva
+  POST http://localhost:8080/api/reservas [201 Created, 329B, 6ms]
+  √  responde 201
+  √  queda CREADA por 345,00 USD
 
-↳ Confirmar
-  POST http://localhost:8080/api/reservas/2/confirmacion [200 OK, 328B, 8ms]
-  ✓  queda CONFIRMADA
+└ Confirmar
+  POST http://localhost:8080/api/reservas/2/confirmacion [200 OK, 328B, 5ms]
+  √  queda CONFIRMADA
 
-↳ Rechazo 1
-  POST http://localhost:8080/api/reservas/2/pagos [402 Payment Required, 342B, 7ms]
-  ✓  responde 402
-  ✓  estado CONFIRMADA
+└ Rechazo 1
+  POST http://localhost:8080/api/reservas/2/pagos [402 Payment Required, 342B, 5ms]
+  √  responde 402
+  √  estado CONFIRMADA
 
-↳ Rechazo 2
-  POST http://localhost:8080/api/reservas/2/pagos [402 Payment Required, 342B, 7ms]
-  ✓  responde 402
-  ✓  estado CONFIRMADA
+└ Rechazo 2
+  POST http://localhost:8080/api/reservas/2/pagos [402 Payment Required, 342B, 5ms]
+  √  responde 402
+  √  estado CONFIRMADA
 
-↳ Rechazo 3
+└ Rechazo 3
   POST http://localhost:8080/api/reservas/2/pagos [402 Payment Required, 341B, 5ms]
-  ✓  responde 402
-  ✓  estado CANCELADA
+  √  responde 402
+  √  estado CANCELADA
 
-❏ PS-06 Tarjeta
-↳ Crear reserva
-  POST http://localhost:8080/api/reservas [409 Conflict, 159B, 8ms]
+□ PS-06 Tarjeta
+└ Crear reserva
+  POST http://localhost:8080/api/reservas [409 Conflict, 159B, 4ms]
   1. responde 201
   2. queda CREADA por 345,00 USD
 
-↳ Confirmar
-  POST http://localhost:8080/api/reservas/null/confirmacion [404 Not Found, 156B, 10ms]
+└ Confirmar
+  POST http://localhost:8080/api/reservas/null/confirmacion [404 Not Found, 156B, 4ms]
   3. queda CONFIRMADA
 
-↳ Pagar
+└ Pagar
   POST http://localhost:8080/api/reservas/null/pagos [404 Not Found, 156B, 3ms]
   4. responde 200
   5. estado PAGADA
 
-↳ Consultar
-  GET http://localhost:8080/api/reservas/null [404 Not Found, 156B, 6ms]
+└ Consultar
+  GET http://localhost:8080/api/reservas/null [404 Not Found, 156B, 3ms]
   6. PS-06 solo muestra los 4 ultimos digitos
 
 ┌─────────────────────────┬──────────────────┬──────────────────┐
@@ -93,11 +93,11 @@ SRH - API (casos PS-01 a PS-06)
 ├─────────────────────────┼──────────────────┼──────────────────┤
 │              assertions │               25 │                6 │
 ├─────────────────────────┴──────────────────┴──────────────────┤
-│ total run duration: 670ms                                     │
+│ total run duration: 1553ms                                    │
 ├───────────────────────────────────────────────────────────────┤
 │ total data received: 2.28kB (approx)                          │
 ├───────────────────────────────────────────────────────────────┤
-│ average response time: 16ms [min: 3ms, max: 77ms, s.d.: 19ms] │
+│ average response time: 13ms [min: 3ms, max: 90ms, s.d.: 22ms] │
 └───────────────────────────────────────────────────────────────┘
 
 [31m  # [39m[31m failure        [39m[31m detail                                                [39m

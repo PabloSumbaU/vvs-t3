@@ -49,4 +49,4 @@ REST Assured levanta su propio servidor (aún sin medir):
 mvn -f srh-api/pom.xml test "-Dtest=ApiReservasTest"
 ```
 
-**Hallazgo:** la colección de Postman elige fechas al azar y a veces chocan; falló en 13 de 210 corridas sin cambios en el código.
+**Hallazgo:** la colección de Postman elige fechas al azar y a veces chocan; falla cerca del 6 % de las veces sin cambios en el código. Para integración continua se usa `api/postman/SRH.sin_choques.postman_collection.json`, con fechas separadas; la original se conserva para reproducir el hallazgo.
