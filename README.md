@@ -11,7 +11,7 @@ Cada guía explica cómo instalar y ejecutar esa parte en una máquina nueva.
 | Pablo Sumba | Dobles de prueba: Mockito, EasyMock, WireMock | Seguridad dinámica: OWASP ZAP, Nuclei | [Dobles y seguridad](sumba-dobles-y-seguridad/README.md) |
 | Christian Capelo | Bases de datos: H2, Testcontainers, DbUnit | Rendimiento: JMeter, k6, Gatling | [Bases de datos](srh-datos/README.md) y [rendimiento](capelo-rendimiento/README.md) |
 | Ronny Montenegro | Esquemas conceptuales y OCL: USE, Alloy, Eclipse OCL | Pruebas de API: Newman, Karate, REST Assured | [OCL y API](montenegro-ocl-api/README.md) |
-| Vinicio Yanza | Propiedades: jqwik, junit-quickcheck, QuickTheories | Punta a punta: Playwright, Selenium, Cypress | Pendiente de unir |
+| Vinicio Yanza | Propiedades: jqwik, junit-quickcheck, QuickTheories | Punta a punta: Playwright, Selenium, Cypress | [Propiedades y punta a punta](srh-api/pruebas-sistema/README.md) |
 | Rafael | Mutación: PIT, Major, LittleDarwin | Generación automática: Randoop, EvoSuite, asistente de IA | Pendiente de unir |
 
 ## Cómo empezar
@@ -31,6 +31,7 @@ Debe terminar con `BUILD SUCCESS`.
 | Carpeta | Contenido |
 |---|---|
 | `srh-api/` | Sistema de reservas y sus pruebas |
+| `srh-api/pruebas-sistema/` | Guía de propiedades y pruebas punta a punta con Playwright, Selenium y Cypress |
 | `srh-datos/` | Esquema de base de datos y sus pruebas |
 | `sumba-dobles-y-seguridad/` | Guía de dobles de prueba y seguridad |
 | `pruebas-seguridad/` | Escaneos con ZAP y Nuclei, y revisión manual |
