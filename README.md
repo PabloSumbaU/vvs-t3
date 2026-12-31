@@ -1,118 +1,43 @@
-# Dobles de prueba y seguridad dinámica
+# T3: comparación de herramientas de prueba sobre el SRH
 
-Comparación de herramientas sobre el Sistema de Reserva de Hoteles (SRH):
+Trabajo T3 de Verificación y Validación del Software, Universidad de Cuenca. Cada integrante compara herramientas de dos categorías sobre el mismo proyecto: el Sistema de Reserva de Hoteles (SRH).
 
-- **Categoría A, dobles de prueba:** Mockito, EasyMock y WireMock, comparados con el espía escrito a mano.
-- **Categoría B, seguridad dinámica:** OWASP ZAP y Nuclei, con una revisión manual.
+## Integrantes y guías
 
-El proyecto base y su documentación original están en [LEEME.md](LEEME.md). La etiqueta `base` marca la versión sin cambios.
+Cada guía explica cómo instalar y ejecutar esa parte en una máquina nueva.
 
-## Requisitos
+| Integrante | Categoría A | Categoría B | Guía |
+|---|---|---|---|
+| Pablo Sumba | Dobles de prueba: Mockito, EasyMock, WireMock | Seguridad dinámica: OWASP ZAP, Nuclei | [Dobles y seguridad](sumba-dobles-y-seguridad/README.md) |
+| Christian Capelo | Bases de datos: H2, Testcontainers, DbUnit | Rendimiento: JMeter, k6, Gatling | [Bases de datos](srh-datos/README.md) y [rendimiento](capelo-rendimiento/README.md) |
+| Ronny Montenegro | Esquemas conceptuales y OCL: USE, Alloy, Eclipse OCL | Pruebas de API: Newman, Karate, REST Assured | [OCL y API](montenegro-ocl-api/README.md) |
+| Vinicio Yanza | Propiedades: jqwik, junit-quickcheck, QuickTheories | Punta a punta: Playwright, Selenium, Cypress | Pendiente de unir |
+| Rafael | Mutación: PIT, Major, LittleDarwin | Generación automática: Randoop, EvoSuite, asistente de IA | Pendiente de unir |
 
-| Programa | Versión usada | Para qué |
-|---|---|---|
-| JDK | 21 (sirve 17) | Todo |
-| Maven | 3.9 o superior | Compilar y probar. IntelliJ IDEA ya lo incluye |
-| Git | Cualquiera reciente | Descargar el repositorio |
-| Node.js | 20 o superior | Solo la revisión manual de seguridad |
-| [ZAP](https://www.zaproxy.org/download/) | 2.17.1 | Solo el escaneo con ZAP |
-| [Nuclei](https://github.com/projectdiscovery/nuclei/releases/tag/v3.11.1) | 3.11.1 | Solo el escaneo con Nuclei |
+## Cómo empezar
 
-Mockito, EasyMock y WireMock no se instalan: Maven los descarga. Los comandos son para PowerShell en Windows. Use una ruta sin espacios ni tildes.
+Todas las partes usan JDK 21 y Maven 3.9 o superior. Lo demás depende de cada guía. Use una ruta sin espacios, tildes ni `&`.
 
 ```powershell
 git clone https://github.com/PabloSumbaU/vvs-t3.git C:\vvs\t3
-```
-
-## Categoría A: dobles de prueba
-
-```powershell
 cd C:\vvs\t3\srh-api
-mvn test "-Dtest=PagosMockitoTest"
-mvn test "-Dtest=PagosEasyMockTest"
-mvn test "-Dtest=PagosWireMockTest"
+mvn test
 ```
 
-Cada comando debe terminar con `Tests run: 5, Failures: 0` y `BUILD SUCCESS`. Con `mvn test` se ejecuta la suite completa: 62 pruebas.
+Debe terminar con `BUILD SUCCESS`.
 
-En IntelliJ: abra la carpeta `srh-api`, espere a que Maven termine y ejecute cada clase con la flecha verde.
+## Carpetas
 
-| Caso | Qué comprueba |
+| Carpeta | Contenido |
 |---|---|
-| DP-01 | Pago aprobado: queda `PAGADA` y se envía un correo |
-| DP-02 | Pago rechazado: sigue `CONFIRMADA` y no se envía correo |
-| DP-03 | La pasarela no responde: el error se propaga y no cuenta como intento fallido |
-| DP-04a | El correo falla al pagar: el cobro ya se hizo |
-| DP-04b | El correo falla al cancelar: **se reembolsa dos veces (defecto)** |
+| `srh-api/` | Sistema de reservas y sus pruebas |
+| `srh-datos/` | Esquema de base de datos y sus pruebas |
+| `sumba-dobles-y-seguridad/` | Guía de dobles de prueba y seguridad |
+| `pruebas-seguridad/` | Escaneos con ZAP y Nuclei, y revisión manual |
+| `capelo-rendimiento/` | Pruebas de carga y sus resultados |
+| `montenegro-ocl-api/` | Esquemas, reglas OCL y pruebas de API |
 
-DP-04b pasa porque documenta el defecto actual. Para verlo fallar, exija un solo reembolso:
-
-| Clase | Cambie | Por |
-|---|---|---|
-| `PagosMockitoTest` | `times(2)` | `times(1)` |
-| `PagosEasyMockTest` | `expectLastCall().times(2);` | `expectLastCall().once();` |
-| `PagosWireMockTest` | `verify(2,` | `verify(1,` |
-
-## Categoría B: seguridad dinámica
-
-**Escanee solo su copia local.** Escanear sistemas ajenos sin permiso puede ser ilegal.
-
-### 1. Iniciar el SRH
-
-En una terminal que quede abierta:
-
-```powershell
-cd C:\vvs\t3\srh-api
-mvn compile
-java "-Dsrh.puerto=9090" -cp target/classes ec.edu.ucuenca.vvs.srh.SrhApp
-```
-
-Espere a ver `SRH 1.0 en http://localhost:9090` antes de escanear. Si un escaneo no muestra nada, compruebe que esa página abre y repítalo.
-
-Los datos están en memoria. Reinicie el SRH antes de cada herramienta para partir del mismo estado.
-
-### 2. ZAP
-
-En otra terminal, con la ventana de ZAP cerrada:
-
-```powershell
-cd "C:\Program Files\ZAP\Zed Attack Proxy"
-java -jar zap-2.17.1.jar -cmd -silent -autorun C:\vvs\t3\pruebas-seguridad\zap\plan.yaml
-```
-
-Termina con `Automation plan succeeded!`. El informe queda en `pruebas-seguridad/zap/informes/zap.html`, con 6 tipos de alerta.
-
-### 3. Nuclei
-
-Descomprima Nuclei en `C:\vvs\nuclei` y ejecute la plantilla propia:
-
-```powershell
-$env:DISABLE_NUCLEI_TEMPLATES_PUBLIC_DOWNLOAD = "true"
-C:\vvs\nuclei\nuclei.exe -duc -ni -t C:\vvs\t3\pruebas-seguridad\nuclei\reserva-ajena.yaml -u http://127.0.0.1:9090
-```
-
-Debe mostrar `[srh-reserva-ajena] [http] [high]`. Use `127.0.0.1` y no `localhost`: en nuestras pruebas Nuclei no resolvió `localhost` y terminó sin resultados.
-
-Las plantillas públicas se ejecutan en GitHub Actions, porque Windows Defender bloquea su descarga. No desactive el antivirus.
-
-### 4. Revisión manual
-
-```powershell
-node C:\vvs\t3\pruebas-seguridad\manual\revision.mjs
-```
-
-Comprueba el acceso a reservas ajenas, la exposición de datos, las entradas extremas y los mensajes de error. Hay una salida de ejemplo en `pruebas-seguridad/manual/resultado.txt`.
-
-## Bases de datos y rendimiento
-
-Parte de Christian Capelo. Cada carpeta tiene su guía:
-
-- **[Bases de datos](srh-datos/README.md):** H2, Testcontainers con PostgreSQL y DbUnit.
-- **[Rendimiento](capelo-rendimiento/README.md):** JMeter, k6 y Gatling.
-
-## Esquemas conceptuales y pruebas de API
-
-Parte de Ronny Montenegro: **[guía](montenegro-ocl-api/README.md)** de USE, Alloy, Eclipse OCL, Newman, Karate y REST Assured.
+El proyecto base y su documentación original están en [LEEME.md](LEEME.md). La etiqueta `base` marca la versión sin cambios.
 
 ## GitHub Actions
 
@@ -125,10 +50,3 @@ Parte de Ronny Montenegro: **[guía](montenegro-ocl-api/README.md)** de USE, All
 | `montenegro-ocl-api.yml` | Al cambiar `montenegro-ocl-api/`, `srh-api/` o `srh-datos/use/`, o a mano | REST Assured, Newman, Karate, USE y Alloy |
 
 Los informes se descargan desde cada ejecución, en la sección *Artifacts*.
-
-## Cambios respecto al proyecto base
-
-- `srh-api/src/main/.../externo/PasarelaPagosHttp.java`: adaptador HTTP de la pasarela que exige WireMock. La aplicación sigue usando `PasarelaPagosSimulada`.
-- `srh-api/pom.xml`: dependencias de prueba de Mockito 5.25.0, EasyMock 5.7.0 y WireMock 3.13.3.
-- `srh-api/src/test/.../dobles/`: las pruebas de los tres dobles.
-- `pruebas-seguridad/` y `.github/workflows/`: escaneos y ejecución automática.
