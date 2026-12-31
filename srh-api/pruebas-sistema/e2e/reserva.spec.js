@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 
 // Requiere el SRH corriendo en http://localhost:8080
-test('E2E-01: buscar, reservar y pagar una habitacion doble', async ({ page }) => {
+test('E2E-01: buscar, reservar, pagar y cancelar una habitacion doble', async ({ page }) => {
   // Fechas al azar para poder repetir la prueba sin reiniciar el sistema
   const fecha = dias => new Date(Date.now() + dias * 86400000).toISOString().slice(0, 10);
   const inicio = 30 + Math.floor(Math.random() * 300);
@@ -21,4 +21,8 @@ test('E2E-01: buscar, reservar y pagar una habitacion doble', async ({ page }) =
 
   await page.getByRole('button', { name: 'Pagar' }).click();
   await expect(page.getByRole('status')).toContainText('PAGADA. Total 345.00 USD');
+
+  // Paso agregado: cancelar la reserva
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(page.getByRole('status')).toContainText('CANCELADA');
 });
